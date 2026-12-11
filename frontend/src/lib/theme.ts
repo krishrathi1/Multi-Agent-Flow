@@ -27,7 +27,7 @@ export function readStoredTheme(): ThemePreference {
   } catch {
     /* storage blocked — fall through to the default */
   }
-  return 'system';
+  return 'light';
 }
 
 export function storeTheme(pref: ThemePreference): void {
