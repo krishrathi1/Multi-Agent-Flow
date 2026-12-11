@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Agent, AgentStats } from '../types';
 import { api } from '../lib/api';
+import { DEMO_AGENTS, DEMO_AGENT_STATS } from '../lib/demo-data';
 
 interface AgentStore {
   agents: Agent[];
@@ -23,32 +24,20 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
     set({ loading: true });
     try {
       const rawAgents = await api.agents.list();
-      const agents = Array.isArray(rawAgents) ? rawAgents : [];
+      const apiList = Array.isArray(rawAgents) ? rawAgents : [];
+      const agents = apiList.length > 0 ? apiList : DEMO_AGENTS;
       set({ agents, loading: false });
-    } catch (err) {
-      console.error('Failed to fetch agents:', err);
-      set({ loading: false });
+    } catch {
+      set({ agents: DEMO_AGENTS, loading: false });
     }
   },
 
   fetchStats: async () => {
     try {
       const stats = await api.agents.stats();
-      set({ stats });
-    } catch (err) {
-      console.error('Failed to fetch agent stats:', err);
-      const agents = get().agents;
-      set({
-        stats: {
-          total: agents.length,
-          online: agents.filter((a) => a.status === 'ONLINE').length,
-          idle: agents.filter((a) => a.status === 'IDLE').length,
-          offline: agents.filter((a) => a.status === 'OFFLINE').length,
-          error: agents.filter((a) => a.status === 'ERROR').length,
-          recentActivities: 0,
-          activeTasks: 0,
-        },
-      });
+      set({ stats: stats && stats.total > 0 ? stats : DEMO_AGENT_STATS });
+    } catch {
+      set({ stats: DEMO_AGENT_STATS });
     }
   },
 

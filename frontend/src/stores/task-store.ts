@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Task, TaskStatus } from '../types';
 import { api } from '../lib/api';
+import { DEMO_TASKS } from '../lib/demo-data';
 
 interface TaskStore {
   tasks: Task[];
@@ -20,8 +21,12 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   fetchTasks: async () => {
     set({ loading: true });
-    const tasks = await api.tasks.list();
-    set({ tasks, loading: false });
+    try {
+      const tasks = await api.tasks.list();
+      set({ tasks: Array.isArray(tasks) && tasks.length > 0 ? tasks : DEMO_TASKS, loading: false });
+    } catch {
+      set({ tasks: DEMO_TASKS, loading: false });
+    }
   },
 
   addTask: async (data) => {

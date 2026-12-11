@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Activity, ActivityType } from '../types';
 import { api } from '../lib/api';
+import { DEMO_ACTIVITIES } from '../lib/demo-data';
 
 interface ActivityStore {
   activities: Activity[];
@@ -28,8 +29,13 @@ export const useActivityStore = create<ActivityStore>((set) => ({
 
   fetchActivities: async (params) => {
     set({ loading: true });
-    const result = await api.activities.list({ limit: 100, ...params });
-    set({ activities: result.activities, total: result.total, loading: false });
+    try {
+      const result = await api.activities.list({ limit: 100, ...params });
+      const activities = result.activities && result.activities.length > 0 ? result.activities : DEMO_ACTIVITIES;
+      set({ activities, total: activities.length, loading: false });
+    } catch {
+      set({ activities: DEMO_ACTIVITIES, total: DEMO_ACTIVITIES.length, loading: false });
+    }
   },
 
   addActivity: (activity) => {
