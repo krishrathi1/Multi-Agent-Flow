@@ -4,7 +4,7 @@ const now = Date.now();
 const minsAgo = (m: number) => new Date(now - m * 60_000).toISOString();
 const hoursAgo = (h: number) => new Date(now - h * 3_600_000).toISOString();
 
-export const DEMO_AGENTS: Agent[] = [
+export const DEMO_AGENTS: Agent[] = ([
   {
     id: 'demo-agent-1',
     name: 'ui-architect',
@@ -65,7 +65,7 @@ export const DEMO_AGENTS: Agent[] = [
     updatedAt: minsAgo(3),
     processId: 'demo-proc-3',
   },
-];
+] as unknown as Agent[]);
 
 export const DEMO_AGENT_STATS: AgentStats = {
   total: DEMO_AGENTS.length,
@@ -146,7 +146,7 @@ export const DEMO_TASKS: Task[] = [
   },
 ];
 
-export const DEMO_ACTIVITIES: Activity[] = [
+export const DEMO_ACTIVITIES: Activity[] = ([
   {
     id: 'demo-act-1',
     type: 'TASK_COMPLETE',
@@ -182,4 +182,4 @@ export const DEMO_ACTIVITIES: Activity[] = [
     agentId: 'demo-agent-5',
     createdAt: hoursAgo(1),
   },
-];
+] as unknown as Activity[]);
