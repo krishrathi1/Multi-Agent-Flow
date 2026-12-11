@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { DEMO_PROCESSES, DEMO_PROCESS_STATS } from '../lib/demo-processes';
 import type { Process, ProcessPlan, ProcessStats } from '../types';
 
 const SCOPE_KEY = 'nexus:process-scope';
@@ -71,7 +72,8 @@ export const useProcessStore = create<ProcessState>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const rawProcesses = await api.processes.list();
-      const processes = Array.isArray(rawProcesses) ? rawProcesses : [];
+      const apiList = Array.isArray(rawProcesses) ? rawProcesses : [];
+      const processes = apiList.length > 0 ? apiList : DEMO_PROCESSES;
       // A stale scope (deleted production) would silently filter everything
       // to nothing — drop it instead.
       const { scopeId } = get();
@@ -81,16 +83,17 @@ export const useProcessStore = create<ProcessState>((set, get) => ({
         loading: false,
         ...(scopeId && !stillExists ? { scopeId: null } : {}),
       });
-    } catch (err) {
-      set({ error: (err as Error).message, loading: false });
+    } catch {
+      set({ processes: DEMO_PROCESSES, stats: get().stats ?? DEMO_PROCESS_STATS, error: null, loading: false });
     }
   },
 
   fetchStats: async () => {
     try {
-      set({ stats: await api.processes.stats() });
+      const s = await api.processes.stats();
+      set({ stats: s && s.total > 0 ? s : DEMO_PROCESS_STATS });
     } catch {
-      /* stats are decorative; never block the page on them */
+      set({ stats: DEMO_PROCESS_STATS });
     }
   },
 
