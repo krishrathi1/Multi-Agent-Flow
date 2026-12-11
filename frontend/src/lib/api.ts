@@ -1,5 +1,6 @@
 import type { Agent, AgentStats, Activity, Task, Thread, Message, Session, TokenUsage, MetricSnapshot, AlertRule, AlertEvent, Command, Gateway, GatewayHealth, ModelInfo, ChatHistory, ChatResponse, WorkspaceFile, LlmProvider, UsageCredit, Board, BoardGroup, Approval, Tag, TagAssignment, TaskCustomFieldDefinition, BoardTaskCustomField, TaskCustomFieldValue, MarketplaceSkill, SkillPack, AgentSkill, AgentIntegration, BoardWebhook, BoardWebhookPayload, BoardOnboardingSession, BoardGroupMemory, OrgInvite, SoulTemplate, Process, ProcessPlan, ProcessStats, ProcessStatus, ChainRunResult, WorkspaceArtifact, RunStatus, ProcessRun, RunStats, ProcessTemplate, ProcessSchedule, ProcessWebhookConfig, ChainGate, ApprovalMode, AppNotification, CostEstimate, AgentInsight, PreviewVisibility, RunComparison, ChainBundle, WebhookDelivery, MessagingMode, BlackboardView, BlackboardEntry, BlackboardKind, ToolsView, FinalOutputView, PatternsView, OrchestrationPattern } from '../types';
 import { useAuthStore } from '../stores/auth-store';
+import { getDemoFallback } from './demo-api-fallback';
 
 const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/$/, '');
 const BASE_URL = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
@@ -55,6 +56,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
+    const isGet = !options?.method || options.method.toUpperCase() === 'GET';
+    if (isGet) {
+      const fallback = getDemoFallback(path);
+      if (fallback !== undefined) return fallback as T;
+    }
     const errorBody = await res.json().catch(() => null);
     const msg = errorBody?.error || errorBody?.message || `API error: ${res.status} ${res.statusText}`;
     throw new Error(msg);
